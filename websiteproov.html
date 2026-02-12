@@ -1,0 +1,167 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Text Over Background Image</title>
+
+<style>
+  body {
+    margin: 0;
+  }
+
+  .bg-image {
+    position: relative;
+    background-image: url('https://i.pinimg.com/originals/d8/f0/18/d8f018b927b25a3dda68cd1719c17d47.gif');
+    background-size: cover;
+    background-position: center;
+    height: 110vh;
+    width: 50vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  /* tint overlay */
+  .bg-image::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: transparent;
+    transition: background-color 0.3s ease;
+    z-index: 0;
+  }
+
+  .bg-image.good::before {
+    background-color: rgba(0, 255, 0, 0.25);
+  }
+
+  .bg-image.bad::before {
+    background-color: rgba(255, 0, 0, 0.25);
+  }
+
+  .bg-image > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 20px;
+    margin-top: 60px;
+  }
+
+  .box {
+    padding: 20px 40px;
+    font-size: 40px;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 10px;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    text-align: center;
+    min-width: 120px;
+  }
+
+  /* YES button */
+  .yes {
+    background: #2ecc71;
+    box-shadow: 0 6px 0 #1e9e54;
+  }
+
+  /* NO button */
+  .no {
+    background: #e74c3c;
+    box-shadow: 0 6px 0 #b93a2e;
+  }
+
+  /* depth click effect */
+  .box:active {
+    transform: translateY(6px);
+    box-shadow: 0 0 0 transparent;
+  }
+
+  /* confetti */
+  .confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    animation: fall 2.5s linear forwards;
+    z-index: 2;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(120vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+
+<body>
+  <div class="bg-image" id="bg">
+    <h1 style="color: red; margin-top: 900px;">BRITTA, KAS SA TAHAKSID OLLA MU TÜDRUKSÕBER?💖</h1>
+
+    <div class="buttons">
+      <div class="box yes" id="yesBtn">Jah</div>
+      <div class="box no" id="noBtn">Eip</div>
+    </div>
+  </div>
+
+<script>
+  const bg = document.getElementById("bg");
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+
+  function sendEmail(answer) {
+    fetch("https://formsubmit.co/ajax/erik.kuttis@gmail.com", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        answer: answer
+      })
+    });
+  }
+
+  yesBtn.addEventListener("click", () => {
+    bg.classList.add("good");
+    bg.classList.remove("bad");
+    shootConfetti();
+    yesBtn.textContent = "YAY!";
+    sendEmail("BRITTA PRESSED JAH 💚");
+  });
+
+  noBtn.addEventListener("click", () => {
+    bg.classList.add("bad");
+    bg.classList.remove("good");
+    noBtn.textContent = ":(";
+    sendEmail("BRITTA PRESSED EIP ❤️");
+  });
+
+  function shootConfetti() {
+    for (let i = 0; i < 40; i++) {
+      const confetti = document.createElement("div");
+      confetti.classList.add("confetti");
+
+      confetti.style.left = Math.random() * 100 + "%";
+      confetti.style.backgroundColor =
+        ["#00ff00", "#ffff00", "#00ffff", "#ff00ff", "#ffffff"]
+        [Math.floor(Math.random() * 5)];
+
+      confetti.style.animationDuration =
+        (Math.random() * 1.5 + 1.5) + "s";
+
+      bg.appendChild(confetti);
+      setTimeout(() => confetti.remove(), 3000);
+    }
+  }
+</script>
+</body>
+</html>
